@@ -223,10 +223,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Datos oficiales pesados: no subir a GitHub
-datasets/
-
-# Resultados generados localmente
-resultados/
-
-# Archivos temporales de Python
-*.pyc
+datasets/*
+!datasets/resumen_pim_departamento.csv
