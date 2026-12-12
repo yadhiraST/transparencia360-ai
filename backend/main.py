@@ -25,14 +25,26 @@ except Exception as e:  # el backend sigue funcionando aunque el agente no esté
     log.warning("Agente no disponible, usando respuesta temporal: %s", e)
 
     def run_agent(mensaje: str, historial: list[dict]) -> dict:
-        return {"respuesta": "El agente aún no está conectado.", "graficos": [],
-                "herramientas_usadas": [], "fuentes": []}
+        return {
+            "respuesta": "El agente aún no está conectado.",
+            "graficos": [],
+            "herramientas_usadas": [],
+            "fuentes": [],
+        }
 
 
 app = FastAPI(title="Transparencia360 AI", version="0.1.0")
 
-origenes = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")]
-app.add_middleware(CORSMiddleware, allow_origins=origenes, allow_methods=["*"], allow_headers=["*"])
+origenes = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origenes,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class Mensaje(BaseModel):
@@ -50,6 +62,14 @@ class ChatOut(BaseModel):
     graficos: list[dict] = []
     herramientas_usadas: list[str] = []
     fuentes: list[str] = []
+
+
+@app.get("/")
+def home():
+    return {
+        "status": "online",
+        "project": "Transparencia360 AI",
+    }
 
 
 @app.get("/health")
