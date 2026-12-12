@@ -1,0 +1,10 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/backend/venv/Scripts/python.exe",
+  "python.analysis.extraPaths": ["./backend"],
+  "pylint.importStrategy": "fromEnvironment",
+  "pylint.interpreter": ["${workspaceFolder}/backend/venv/Scripts/python.exe"],
+  "pylint.args": [
+    "--init-hook=import sys; sys.path.append('backend')"
+  ],
+  "python-envs.defaultEnvManager": "ms-python.python:system"
+}
