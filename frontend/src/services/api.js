@@ -42,7 +42,9 @@ export async function postChat(mensaje, historial = []) {
       rol: m.role === 'user' ? 'usuario' : 'asistente',
       texto: m.content
     }))
-    const { data } = await api.post('/chat', { mensaje, historial: historialMapeado })
+    const { data } = await api.post('/chat', { mensaje, historial: historialMapeado },  {
+    timeout: 120000
+  })
     return { 
       data: { respuesta: data.respuesta, fuentes: data.fuentes, herramientas: data.herramientas_usadas }, 
       isDemo: false 
@@ -61,3 +63,11 @@ export async function getComparacion() {
   await delay()
   return { data: COMPARACION_DEMO, isDemo: true }
 }
+export async function getResumenDepartamentos() {
+  const { data } = await api.get(
+    '/api/departamentos/resumen',
+    { timeout: 15000 }
+  )
+
+  return data
+} 

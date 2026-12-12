@@ -14,6 +14,7 @@ load_dotenv()
 
 import database  # noqa: E402
 import tools  # noqa: E402
+from agent.agent import run_agent
 
 log = logging.getLogger("transparencia360")
 
@@ -118,3 +119,47 @@ def ranking(entidad: str, anio: int | None = None, top: int = 5):
 @app.get("/api/baja-ejecucion")
 def baja_ejecucion(departamento: str | None = None, anio: int | None = None, umbral_pct: float = 50):
     return _o_error(tools.entidades_baja_ejecucion(departamento, anio, umbral_pct))
+
+@app.get("/api/departamentos/resumen")
+def resumen_departamentos():
+    import csv
+    from pathlib import Path
+
+    ruta = (
+        Path(__file__).resolve().parent.parent
+        / "datasets"
+        / "resumen_ejecucion_departamento.csv"
+    )
+
+    if not ruta.is_file():
+        raise HTTPException(
+            status_code=503,
+            detail="No se encuentra el CSV de ejecución."
+        )
+
+    registros = []
+
+    with ruta.open(
+        encoding="utf-8-sig", newline=""
+    ) as archivo:
+
+        for fila in csv.DictReader(archivo):
+            pim = float(fila["presupuesto_pim"])
+            devengado = float(fila["gasto_devengado"])
+
+            registros.append({
+                "departamento": fila["departamento"],
+                "pim": pim,
+                "devengado": devengado,
+                "saldo": round(pim - devengado, 2),
+                "ejecucion_pct": round(
+                    devengado / pim * 100, 2
+                ) if pim > 0 else None
+            })
+
+    return {
+        "datos": registros,
+        "total": len(registros),
+        "provisional": True,
+        "fuente": "MEF - resumen_ejecucion_departamento.csv"
+    }

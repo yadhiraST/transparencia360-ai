@@ -1,17 +1,46 @@
-import { ExternalLink, Calendar, AlertTriangle, CheckCircle, Database } from 'lucide-react'
+import { 
+  ExternalLink, Database, FileText, AlertTriangle, 
+  ShieldCheck, Calendar, Search, CheckCircle2 
+} from 'lucide-react'
 import './InfoPages.css'
 
 const FUENTES = [
-  { nombre: 'Consulta Amigable — MEF', url: 'https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx', desc: 'Portal de transparencia económica del Ministerio de Economía y Finanzas.' },
-  { nombre: 'SIAF — Sistema Integrado de Administración Financiera', url: 'https://www.mef.gob.pe/es/siaf', desc: 'Sistema oficial de registro de operaciones financieras del Estado peruano.' },
-  { nombre: 'API de Datos Abiertos del MEF', url: 'https://datosabiertos.mef.gob.pe', desc: 'Plataforma de datos abiertos con información presupuestal en formato estructurado.' },
+  {
+    nombre: '2026-Gasto-Mensual.csv',
+    url: 'https://www.datosabiertos.gob.pe/dataset/presupuesto-y-ejecuci%C3%B3n-de-gasto/resource/94e4c35a-aa6c-4192-a481-72ab32fb682f',
+    descripcion: 'Información sobre el presupuesto público y la ejecución del gasto.'
+  },
+  {
+    nombre: 'Gastos_Diccionario.csv',
+    url: 'https://fs.datosabiertos.mef.gob.pe/datastorefiles/Gastos_Diccionario.csv',
+    descripcion: 'Diccionario oficial para interpretar las variables presupuestales.'
+  },
+  {
+    nombre: '2026-Ingreso-Mensual.csv',
+    url: 'https://www.datosabiertos.gob.pe/dataset/presupuesto-y-ejecuci%C3%B3n-de-ingreso/resource/cda6a2a4-e687-4a06-b527-c59526232cef',
+    descripcion: 'Información sobre los ingresos y la recaudación de recursos públicos.'
+  }
+]
+
+const METODOLOGIA = [
+  'Agrupación de información presupuestal por departamentos.',
+  'Montos expresados en soles (S/).',
+  'Fórmula de ejecución: Devengado / PIM × 100.',
+  'Procesamiento de datos con Python (Pandas / DuckDB).',
+  'Cobertura geográfica actual: 25 registros departamentales.'
 ]
 
 const LIMITACIONES = [
-  'Los datos tienen un desfase de actualización de hasta 48 horas respecto al SIAF.',
-  'La información de ejecución es acumulada al último día hábil disponible.',
-  'No se incluyen transferencias entre entidades del mismo nivel de gobierno.',
-  'Los datos de años anteriores pueden diferir por ajustes y regularizaciones.',
+  'El año fiscal y la fecha de corte están pendientes de confirmación final.',
+  'Indicadores sujetos a validación de periodo y cobertura.',
+  'No incluye actualmente consultas detalladas sobre obras o contratos.',
+  'No se realizan acusaciones de corrupción a partir de los indicadores mostrados.'
+]
+
+const DATASETS_PROCESADOS = [
+  'resumen_pim_departamento.csv',
+  'resumen_devengado_departamento.csv',
+  'resumen_ejecucion_departamento.csv'
 ]
 
 export default function DatosAbiertos() {
@@ -19,62 +48,102 @@ export default function DatosAbiertos() {
     <main className="page info-page">
       <div className="container">
         <div className="info-hero">
-          <div className="info-icon-wrap"><Database size={24} /></div>
           <h1 className="dash-title">Datos Abiertos</h1>
-          <p className="dash-sub">Fuentes oficiales, metodología y limitaciones de los datos utilizados en Transparencia360 AI</p>
+          <p className="dash-sub">Fuentes oficiales, procesamiento, metodología y limitaciones del proyecto.</p>
         </div>
 
         <div className="info-grid">
-          {/* Fuentes */}
+          {/* Columna Izquierda: Fuentes Oficiales */}
           <div className="card">
             <div className="section-header">
-              <span className="section-title">Fuentes oficiales</span>
+              <span className="section-title">
+                <Database size={16} style={{ marginRight: 8, verticalAlign: 'middle', color: 'var(--teal)' }} /> 
+                Fuentes Oficiales
+              </span>
             </div>
+            <p style={{ fontSize: '.85rem', color: 'var(--gray-600)', marginBottom: 20 }}>
+              Datos extraídos del Ministerio de Economía y Finanzas (MEF) a través de la Plataforma Nacional de Datos Abiertos del Perú.
+            </p>
+
             <div className="sources-list">
-              {FUENTES.map(f => (
-                <a key={f.nombre} href={f.url} target="_blank" rel="noopener noreferrer" className="source-item">
-                  <div className="source-dot" />
-                  <div>
-                    <div className="source-name">{f.nombre} <ExternalLink size={12} /></div>
-                    <div className="source-desc">{f.desc}</div>
+              {FUENTES.map((f, i) => (
+                <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="source-link">
+                  <div className="source-icon"><FileText size={18} /></div>
+                  <div className="source-info">
+                    <div className="source-name">
+                      {f.nombre} <ExternalLink size={12} className="ext-icon" />
+                    </div>
+                    <div className="source-desc">{f.descripcion}</div>
                   </div>
                 </a>
               ))}
             </div>
+
+            <div className="info-note" style={{ marginTop: 24 }}>
+              <Calendar size={16} color="var(--navy)" />
+              <div>
+                <strong>Periodo de información</strong>
+                <p>Ejercicio fiscal y fecha de corte pendientes de confirmación en los archivos procesados.</p>
+              </div>
+            </div>
           </div>
 
-          {/* Corte y metodología */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Columna Derecha: Metodología y Limitaciones */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div className="card">
               <div className="section-header">
-                <span className="section-title"><Calendar size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />Fecha de corte</span>
-              </div>
-              <p style={{ fontSize: '.875rem', color: 'var(--gray-600)', lineHeight: 1.7 }}>
-                Los datos presupuestales corresponden al ejercicio fiscal <strong>2024</strong>, con corte al <strong>30 de septiembre de 2024</strong>.
-                La información se actualiza periódicamente desde el SIAF-MEF.
-              </p>
-            </div>
-
-            <div className="card">
-              <div className="section-header">
-                <span className="section-title"><CheckCircle size={14} style={{ marginRight: 6, verticalAlign: 'middle', color: 'var(--success)' }} />Metodología</span>
+                <span className="section-title">
+                  <Search size={16} style={{ marginRight: 8, verticalAlign: 'middle', color: 'var(--teal)' }} /> 
+                  Metodología
+                </span>
               </div>
               <ul className="method-list">
-                <li>Los montos se expresan en <strong>Soles (S/)</strong> corrientes.</li>
-                <li>El porcentaje de ejecución se calcula como <strong>Devengado / PIM × 100</strong>.</li>
-                <li>El gasto per cápita usa proyecciones poblacionales del <strong>INEI 2024</strong>.</li>
-                <li>La clasificación sectorial sigue la estructura funcional del <strong>SIAF</strong>.</li>
+                {METODOLOGIA.map((m, i) => (
+                  <li key={i}>
+                    <CheckCircle2 size={14} color="var(--teal)" style={{ marginTop: 4, flexShrink: 0 }} />
+                    <span>{m}</span>
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div className="card limitation-card">
               <div className="section-header">
-                <span className="section-title"><AlertTriangle size={14} style={{ marginRight: 6, verticalAlign: 'middle', color: 'var(--warning)' }} />Limitaciones</span>
+                <span className="section-title" style={{ color: 'var(--warning)' }}>
+                  <AlertTriangle size={16} style={{ marginRight: 8, verticalAlign: 'middle' }} /> 
+                  Limitaciones
+                </span>
               </div>
               <ul className="method-list">
-                {LIMITACIONES.map(l => <li key={l}>{l}</li>)}
+                {LIMITACIONES.map((l, i) => (
+                  <li key={i}>
+                    <span className="bullet-warning">!</span>
+                    <span>{l}</span>
+                  </li>
+                ))}
               </ul>
             </div>
+          </div>
+        </div>
+
+        {/* Sección Inferior: Datasets Procesados */}
+        <div className="card" style={{ marginTop: 24 }}>
+          <div className="section-header">
+            <span className="section-title">
+              <ShieldCheck size={16} style={{ marginRight: 8, verticalAlign: 'middle', color: 'var(--navy)' }} /> 
+              Datasets procesados por SAYJTech
+            </span>
+          </div>
+          <p style={{ fontSize: '.85rem', color: 'var(--gray-600)', marginBottom: 16 }}>
+            Para optimizar el rendimiento y las consultas del agente inteligente, el equipo procesó los datos originales del MEF en los siguientes archivos estructurados:
+          </p>
+          <div className="dataset-tags">
+            {DATASETS_PROCESADOS.map((d, i) => (
+              <div key={i} className="dataset-tag">
+                <Database size={14} color="var(--navy)" />
+                {d}
+              </div>
+            ))}
           </div>
         </div>
       </div>

@@ -1,162 +1,463 @@
+
 import { useState, useEffect } from 'react'
 import {
-  BarChart, Bar, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+  BarChart, Bar, XAxis, YAxis,
+  CartesianGrid, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell, Legend
 } from 'recharts'
-import { Activity, Target, ChevronDown } from 'lucide-react'
-import { getEjecucion, getRankingFunciones } from '../services/api'
+import {
+  Activity, ChevronDown, TrendingUp, Database
+} from 'lucide-react'
+import { getResumenDepartamentos } from '../services/api'
 import { LoadingSpinner, ErrorState } from '../components/States'
-import DemoBanner from '../components/DemoBanner'
 import './Dashboard.css'
 
-const COLORS = ['#0f766e', '#0f2044', '#14b8a6', '#1a3260', '#94a3b8', '#e2e8f0']
-
-const ENTIDADES_PRUEBA = [
-  "MUNICIPALIDAD DISTRITAL DE MIRAFLORES",
-  "MUNICIPALIDAD DISTRITAL DE SAN ISIDRO",
-  "MUNICIPALIDAD DISTRITAL DE BARRANCO"
-]
-
 const fmt = n => {
-  if (!n) return 'S/ 0'
-  if (n >= 1e9) return `S/ ${(n / 1e9).toFixed(2)} B`
-  if (n >= 1e6) return `S/ ${(n / 1e6).toFixed(1)} M`
-  return `S/ ${n.toLocaleString()}`
+  if (n == null || !Number.isFinite(Number(n))) {
+    return 'No disponible'
+  }
+
+  return 'S/ ' + (Number(n) / 1000000).toLocaleString('es-PE', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + ' M'
 }
 
 function KpiCard({ label, value, sub, color }) {
   return (
     <div className="stat-card">
       <div className="stat-label">{label}</div>
-      <div className="stat-value" style={{ color }}>{value}</div>
-      {sub && <div className="stat-sub">{sub}</div>}
+      <div className="stat-value" style={{ color }}>
+        {value}
+      </div>
+      <div className="stat-sub">{sub}</div>
     </div>
   )
 }
 
 export default function Dashboard() {
-  const [selectedEntity, setSelectedEntity] = useState(ENTIDADES_PRUEBA[0])
-  const [ejecucion, setEjecucion] = useState(null)
-  const [funciones, setFunciones] = useState([])
+
+  const [departamentos, setDepartamentos] = useState([])
+  const [selectedEntity, setSelectedEntity] = useState('LIMA')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [isDemo, setIsDemo] = useState(false)
 
   useEffect(() => {
+    let activo = true
+
     async function loadData() {
-      setLoading(true); setError(null)
+      setLoading(true)
+      setError(null)
+
       try {
-        const [resEjec, resRank] = await Promise.all([
-          getEjecucion(selectedEntity),
-          getRankingFunciones(selectedEntity)
-        ])
-        
-        if (resEjec.data && !resEjec.data.error) {
-          setEjecucion(resEjec.data)
-          setIsDemo(resEjec.isDemo)
-        } else {
-          setError(resEjec.data?.error || 'Entidad no encontrada')
+        const respuesta = await getResumenDepartamentos()
+
+        if (!Array.isArray(respuesta.datos) ||
+            respuesta.datos.length === 0) {
+          throw new Error('No existen datos disponibles.')
         }
-        
-        if (resRank.data && Array.isArray(resRank.data)) {
-          setFunciones(resRank.data)
-        }
+
+        if (!activo) return
+
+        setDepartamentos(respuesta.datos)
+
+        setSelectedEntity(actual =>
+          respuesta.datos.some(d => d.departamento === actual)
+            ? actual
+            : respuesta.datos[0].departamento
+        )
+
       } catch (err) {
-        setError('Error conectando con el backend.')
+        console.error('Error del Dashboard:', err)
+
+        if (activo) {
+          setError(
+            'No se pudieron cargar los datos del MEF. ' +
+            'Verifica que el backend esté funcionando.'
+          )
+        }
+
       } finally {
-        setLoading(false)
+        if (activo) setLoading(false)
       }
     }
+
     loadData()
-  }, [selectedEntity])
+
+    return () => {
+      activo = false
+    }
+  }, [])
+
+  const ejecucion = departamentos.find(
+    d => d.departamento === selectedEntity
+  )
+
+  const porcentaje = ejecucion?.ejecucion_pct
+
+  const chartData = ejecucion ? [
+    {
+      name: 'PIM',
+      monto: ejecucion.pim
+    },
+    {
+      name: 'Devengado',
+      monto: ejecucion.devengado
+    },
+    {
+      name: 'Sin devengar',
+      monto: ejecucion.saldo
+    }
+  ] : []
+
+  const pieData = ejecucion && ejecucion.saldo >= 0 ? [
+    {
+      name: 'Devengado',
+      value: ejecucion.devengado
+    },
+    {
+      name: 'Sin devengar',
+      value: ejecucion.saldo
+    }
+  ] : []
+
+  const ranking = [...departamentos]
+    .sort((a, b) => b.pim - a.pim)
+    .slice(0, 5)
 
   return (
     <main className="page dashboard-page">
       <div className="container">
+
         <div className="dash-header">
           <div>
-            <h1 className="dash-title">Dashboard Presupuestal</h1>
-            <p className="dash-sub">Datos conectados a DuckDB</p>
+            <h1 className="dash-title">
+              Dashboard Presupuestal
+            </h1>
+
+            <p className="dash-sub">
+              Consulta el presupuesto público por departamentos
+              del Perú · Ejercicio fiscal 2026
+            </p>
           </div>
-          {isDemo && <span className="demo-badge">DEMO</span>}
+
+          {!loading && !error && (
+            <span className="data-status">
+              <Database size={15} />
+              Datos MEF procesados
+            </span>
+          )}
         </div>
 
-        {isDemo && <DemoBanner />}
+        <div className="methodology-notice">
+          <strong>Nota metodológica:</strong> el porcentaje de
+          ejecución es provisional. Los datos están agrupados
+          por departamento de la entidad ejecutora.
+          No representan exclusivamente el presupuesto
+          de los gobiernos regionales.
+        </div>
 
         <div className="selector-row">
-          <label className="selector-label">Entidad</label>
+
+          <label
+            htmlFor="departamento"
+            className="selector-label"
+          >
+            Departamento
+          </label>
+
           <div className="select-wrap">
             <select
+              id="departamento"
               value={selectedEntity}
               onChange={e => setSelectedEntity(e.target.value)}
               className="muni-select"
+              disabled={loading || !!error}
             >
-              {ENTIDADES_PRUEBA.map(m => (
-                <option key={m} value={m}>{m}</option>
+              {departamentos.map(d => (
+                <option
+                  key={d.departamento}
+                  value={d.departamento}
+                >
+                  {d.departamento}
+                </option>
               ))}
             </select>
-            <ChevronDown size={16} className="select-icon" />
+
+            <ChevronDown
+              size={16}
+              className="select-icon"
+            />
           </div>
+
+          <span className="dash-sub">
+            {departamentos.length} registros geográficos
+          </span>
+
         </div>
 
-        {loading ? <LoadingSpinner text="Consultando base de datos..." /> :
-         error ? <ErrorState message={error} /> :
-         ejecucion && (
+        {loading ? (
+          <LoadingSpinner text="Consultando datos presupuestales..." />
+
+        ) : error ? (
+          <ErrorState message={error} />
+
+        ) : ejecucion && (
           <>
-            <div className="grid-4" style={{ marginBottom: 24 }}>
-              <KpiCard label="PIA" value={fmt(ejecucion.pia)} sub="Presupuesto Inicial" color="var(--navy)" />
-              <KpiCard label="PIM" value={fmt(ejecucion.pim)} sub="Presupuesto Modificado" color="var(--navy-mid)" />
-              <KpiCard label="Devengado" value={fmt(ejecucion.devengado)} sub="Gasto Ejecutado" color="var(--teal)" />
-              <KpiCard label="Ejecución" value={`${ejecucion.ejecucion_pct}%`} sub="Sobre el PIM" color={ejecucion.ejecucion_pct >= 75 ? 'var(--success)' : 'var(--warning)'} />
+
+            {/* INDICADORES */}
+
+            <div className="dashboard-kpis">
+
+              <KpiCard
+                label="PIM"
+                value={fmt(ejecucion.pim)}
+                sub="Presupuesto modificado"
+                color="var(--navy)"
+              />
+
+              <KpiCard
+                label="Devengado"
+                value={fmt(ejecucion.devengado)}
+                sub="Gasto reconocido"
+                color="var(--teal)"
+              />
+
+              <KpiCard
+                label="Sin devengar"
+                value={fmt(ejecucion.saldo)}
+                sub="Diferencia entre PIM y devengado"
+                color="var(--navy)"
+              />
+
+              <KpiCard
+                label="Ejecución provisional"
+                value={
+                  porcentaje == null
+                    ? 'No disponible'
+                    : `${porcentaje.toFixed(2)}%`
+                }
+                sub="Devengado respecto al PIM"
+                color="var(--teal)"
+              />
+
             </div>
+
+            {/* PROGRESO PRESUPUESTAL */}
 
             <div className="card" style={{ marginBottom: 24 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontSize: '.85rem', fontWeight: 600 }}>Nivel de Ejecución</span>
-                <span style={{ fontWeight: 700, color: 'var(--teal)' }}>{ejecucion.ejecucion_pct}%</span>
+
+              <div className="execution-header">
+                <strong>Nivel de ejecución provisional</strong>
+
+                <strong style={{ color: 'var(--teal)' }}>
+                  {porcentaje == null
+                    ? 'No disponible'
+                    : `${porcentaje.toFixed(2)}%`}
+                </strong>
               </div>
+
               <div className="progress-bar" style={{ height: 10 }}>
-                <div className="progress-fill" style={{ width: `${ejecucion.ejecucion_pct}%` }} />
+                <div
+                  className="progress-fill"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.max(0, porcentaje ?? 0)
+                    )}%`
+                  }}
+                />
               </div>
+
+              <p className="dash-explanation">
+                {porcentaje == null
+                  ? 'No es posible calcular la ejecución.'
+                  : `Por cada S/ 100 de presupuesto modificado, aproximadamente S/ ${porcentaje.toFixed(2)} corresponden a gasto devengado.`
+                }
+              </p>
+
             </div>
+
+            {/* GRÁFICOS */}
 
             <div className="dash-charts">
+
               <div className="card chart-card">
-                <div className="section-header">
-                  <span className="section-title"><Activity size={16} style={{ marginRight: 6, verticalAlign: 'middle' }} /> Flujo Presupuestal (S/)</span>
-                </div>
-                <ResponsiveContainer width="100%" height={240}>
-                  <BarChart data={[
-                    { name: 'PIA', monto: ejecucion.pia },
-                    { name: 'PIM', monto: ejecucion.pim },
-                    { name: 'Devengado', monto: ejecucion.devengado },
-                    { name: 'Girado', monto: ejecucion.girado }
-                  ]} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--gray-200)" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} tickFormatter={v => `S/ ${(v/1e6).toFixed(1)}M`} />
+
+                <h3 className="dashboard-chart-title">
+                  <Activity size={18} />
+                  Presupuesto y ejecución
+                </h3>
+
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart
+                    data={chartData}
+                    margin={{
+                      top: 20,
+                      right: 15,
+                      left: 15,
+                      bottom: 5
+                    }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                    />
+
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 12 }}
+                    />
+
+                    <YAxis
+                      width={80}
+                      tick={{ fontSize: 11 }}
+                      tickFormatter={v =>
+                        `${(v / 1000000).toLocaleString('es-PE')} M`
+                      }
+                    />
+
                     <Tooltip formatter={v => fmt(v)} />
-                    <Bar dataKey="monto" fill="var(--teal)" radius={[4, 4, 0, 0]} barSize={50} />
+
+                    <Bar dataKey="monto" radius={[5, 5, 0, 0]}>
+                      {chartData.map((_, i) => (
+                        <Cell
+                          key={i}
+                          fill={
+                            ['#112344', '#0f766e', '#94a3b8'][i]
+                          }
+                        />
+                      ))}
+                    </Bar>
+
                   </BarChart>
                 </ResponsiveContainer>
+
               </div>
 
               <div className="card chart-card">
-                <div className="section-header">
-                  <span className="section-title"><Target size={16} style={{ marginRight: 6, verticalAlign: 'middle' }} /> Gasto por Función</span>
-                </div>
-                <ResponsiveContainer width="100%" height={240}>
-                  <PieChart>
-                    <Pie data={funciones} dataKey="devengado" nameKey="funcion" cx="50%" cy="50%" outerRadius={80} label={({ funcion }) => funcion}>
-                      {funciones.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                    </Pie>
-                    <Tooltip formatter={v => fmt(v)} />
-                  </PieChart>
-                </ResponsiveContainer>
+
+                <h3 className="dashboard-chart-title">
+                  <Activity size={18} />
+                  Distribución del presupuesto
+                </h3>
+
+                {pieData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+
+                      <Pie
+                        data={pieData}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={65}
+                        outerRadius={105}
+                        paddingAngle={3}
+                      >
+                        <Cell fill="#0f766e" />
+                        <Cell fill="#cbd5e1" />
+                      </Pie>
+
+                      <Tooltip formatter={v => fmt(v)} />
+                      <Legend />
+
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <p>No disponible para estos datos.</p>
+                )}
+
               </div>
+
             </div>
+
+            {/* RANKING */}
+
+            <div className="card" style={{ marginTop: 24 }}>
+
+              <h3 className="dashboard-chart-title">
+                <TrendingUp size={18} />
+                Top 5 departamentos con mayor PIM
+              </h3>
+
+              <ResponsiveContainer width="100%" height={320}>
+                <BarChart
+                  data={ranking}
+                  layout="vertical"
+                  margin={{
+                    top: 10,
+                    right: 20,
+                    left: 10,
+                    bottom: 10
+                  }}
+                >
+
+                  <CartesianGrid strokeDasharray="3 3" />
+
+                  <XAxis
+                    type="number"
+                    tickFormatter={v =>
+                      `${(v / 1000000).toLocaleString('es-PE')} M`
+                    }
+                    tick={{ fontSize: 11 }}
+                  />
+
+                  <YAxis
+                    dataKey="departamento"
+                    type="category"
+                    width={100}
+                    tick={{ fontSize: 11 }}
+                  />
+
+                  <Tooltip formatter={v => fmt(v)} />
+
+                  <Bar
+                    dataKey="pim"
+                    name="Presupuesto PIM"
+                    fill="#0f766e"
+                    radius={[0, 5, 5, 0]}
+                  />
+
+                </BarChart>
+              </ResponsiveContainer>
+
+            </div>
+
+            {/* FUENTE */}
+
+            <div className="dashboard-source">
+
+              <Database size={18} />
+
+              <div>
+                <strong>Fuente de información</strong>
+
+                <p>
+                  Ministerio de Economía y Finanzas (MEF).
+                  Archivo procesado:
+                  resumen_ejecucion_departamento.csv.
+                </p>
+
+                <p>
+                  Información agregada y no actualizada
+                  en tiempo real. Montos expresados en
+                  millones de soles.
+                </p>
+
+                <a
+                  href="https://www.datosabiertos.gob.pe/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Consultar Plataforma Nacional de Datos Abiertos
+                </a>
+              </div>
+
+            </div>
+
           </>
         )}
+
       </div>
     </main>
   )
