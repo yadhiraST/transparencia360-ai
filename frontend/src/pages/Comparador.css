@@ -1,0 +1,24 @@
+.compare-selectors {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  background: var(--white);
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  margin-bottom: 24px;
+}
+
+.compare-selectors .select-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .compare-selectors {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
