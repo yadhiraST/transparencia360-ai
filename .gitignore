@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datos oficiales pesados: no subir a GitHub
+datasets/
+
+# Resultados generados localmente
+resultados/
+
+# Archivos temporales de Python
+*.pyc
