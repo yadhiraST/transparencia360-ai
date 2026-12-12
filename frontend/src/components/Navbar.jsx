@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { BarChart3, Bot, GitCompare, Database, Users, Menu, X } from 'lucide-react'
+import { BarChart3, Sparkles, GitCompare, Database, Users, Menu, X } from 'lucide-react'
 import './Navbar.css'
 
 const links = [
   { to: '/dashboard',     label: 'Dashboard',     icon: BarChart3 },
-  { to: '/asistente',     label: 'Asistente IA',  icon: Bot },
+  { to: '/asistente',     label: 'Asistente IA',  icon: Sparkles },
   { to: '/comparador',    label: 'Comparador',    icon: GitCompare },
   { to: '/datos-abiertos',label: 'Datos abiertos',icon: Database },
   { to: '/nosotros',      label: 'Nosotros',      icon: Users },
@@ -26,7 +26,7 @@ export default function Navbar() {
           {links.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <NavLink to={to} className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={() => setOpen(false)}>
-                <Icon size={15} />
+                <Icon size={16} strokeWidth={1.5} />
                 {label}
               </NavLink>
             </li>

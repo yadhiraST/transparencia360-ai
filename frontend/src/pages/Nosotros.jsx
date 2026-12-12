@@ -2,9 +2,10 @@ import { GitBranch, Link, Globe } from 'lucide-react'
 import './InfoPages.css'
 
 const EQUIPO = [
-  { nombre: 'Integrante 1', rol: 'Backend & API', desc: 'FastAPI, integración MEF, arquitectura de datos.', iniciales: 'I1' },
-  { nombre: 'Integrante 2', rol: 'Frontend & UX', desc: 'React, diseño de interfaz, experiencia de usuario.', iniciales: 'I2' },
-  { nombre: 'Integrante 3', rol: 'IA & Gemini', desc: 'Agente conversacional, prompts, herramientas.', iniciales: 'I3' },
+  { nombre: 'Yadhira', rol: 'Frontend & UX/UI', desc: 'React, diseño de interfaz y experiencia de usuario.', iniciales: 'Y' },
+  { nombre: 'Jesús', rol: 'Ingeniería de datos', desc: 'Procesamiento, limpieza y estructuración de datos MEF.', iniciales: 'J' },
+  { nombre: 'Jadir', rol: 'IA & Gemini', desc: 'Agente conversacional, prompts y herramientas.', iniciales: 'J' },
+  { nombre: 'Sebastián', rol: 'Backend & API', desc: 'FastAPI, integración MEF y arquitectura de datos.', iniciales: 'S' },
 ]
 
 export default function Nosotros() {
@@ -36,7 +37,7 @@ export default function Nosotros() {
         {/* ODS 16 */}
         <div className="card ods-card">
           <div className="ods-badge">ODS 16</div>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--navy)', marginBottom: 10 }}>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--navy)', marginBottom: 10, fontFamily: 'var(--font-heading)' }}>
             Paz, Justicia e Instituciones Sólidas
           </h2>
           <p style={{ fontSize: '.875rem', color: 'var(--gray-600)', lineHeight: 1.7, maxWidth: 640 }}>
@@ -44,23 +45,24 @@ export default function Nosotros() {
             a información sobre el gasto público, promoviendo la rendición de cuentas, la transparencia institucional
             y la participación informada de la ciudadanía en la gestión del Estado.
           </p>
-          <a href="https://www.undp.org/es/sustainable-development-goals/paz-justicia-e-instituciones-solidas" target="_blank" rel="noopener noreferrer" className="btn btn-outline" style={{ marginTop: 16, fontSize: '.8rem' }}>
+          <a href="https://www.undp.org/es/sustainable-development-goals/paz-justicia-e-instituciones-solidas" target="_blank" rel="noopener noreferrer" className="btn btn-outline" style={{ marginTop: 20, fontSize: '.8rem' }}>
             <Globe size={14} /> Conocer más sobre el ODS 16
           </a>
         </div>
 
         {/* Hackathon */}
-        <div className="card" style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+        <div className="card" style={{ marginTop: 24, display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontSize: '.72rem', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--gray-400)', marginBottom: 4 }}>Evento</div>
-            <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--navy)' }}>Hackathon DevFest Lima 2026</div>
+            <div style={{ fontSize: '.72rem', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--gray-400)', marginBottom: 6 }}>Evento</div>
+            <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--navy)', fontFamily: 'var(--font-heading)' }}>Hackathon DevFest Lima 2026</div>
           </div>
+          <div style={{ width: 1, height: 40, background: 'var(--gray-200)', display: 'none' }} className="divider-mobile" />
           <div style={{ width: 1, height: 40, background: 'var(--gray-200)' }} />
           <div>
-            <div style={{ fontSize: '.72rem', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--gray-400)', marginBottom: 4 }}>Tecnologías</div>
+            <div style={{ fontSize: '.72rem', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--gray-400)', marginBottom: 6 }}>Tecnologías</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {['React', 'FastAPI', 'Gemini', 'MEF Open Data'].map(t => (
-                <span key={t} style={{ background: 'var(--gray-100)', border: '1px solid var(--gray-200)', borderRadius: 99, padding: '3px 10px', fontSize: '.75rem', color: 'var(--gray-600)' }}>{t}</span>
+              {['React', 'FastAPI', 'Gemini API', 'MEF Open Data'].map(t => (
+                <span key={t} style={{ background: 'var(--gray-100)', border: '1px solid var(--gray-200)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '.75rem', fontWeight: 500, color: 'var(--gray-600)' }}>{t}</span>
               ))}
             </div>
           </div>

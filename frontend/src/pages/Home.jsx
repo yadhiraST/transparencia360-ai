@@ -15,10 +15,6 @@ export default function Home() {
       {/* Hero */}
       <section className="hero-section">
         <div className="container hero-inner">
-          <div className="hero-tag">
-            <ShieldCheck size={13} />
-            Datos oficiales del MEF · Hackathon DevFest Lima 2026
-          </div>
           <h1 className="hero-title">
             El dinero público,<br />
             <span className="hero-accent">explicado para todos</span>
@@ -31,7 +27,7 @@ export default function Home() {
             <Link to="/dashboard" className="btn btn-primary">
               Ver Dashboard <ArrowRight size={16} />
             </Link>
-            <Link to="/asistente" className="btn btn-outline hero-btn-outline">
+            <Link to="/asistente" className="btn hero-btn-outline">
               <Bot size={16} /> Hablar con el Asistente
             </Link>
           </div>
@@ -50,13 +46,14 @@ export default function Home() {
       {/* Features */}
       <section className="features-section">
         <div className="container">
-          <p className="features-label">Funcionalidades</p>
           <h2 className="features-title">Todo lo que necesitas para entender el gasto público</h2>
           <div className="features-grid">
             {features.map(({ icon: Icon, title, desc }) => (
               <div key={title} className="feature-card">
-                <div className="feature-icon"><Icon size={20} /></div>
-                <h3>{title}</h3>
+                <div className="feature-header">
+                  <Icon size={20} className="feature-icon" />
+                  <h3>{title}</h3>
+                </div>
                 <p>{desc}</p>
               </div>
             ))}
