@@ -1,5 +1,6 @@
 
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from google import genai
@@ -15,10 +16,10 @@ from tools.data_tools import (
 # 1. CONFIGURACION
 # --------------------------------------------------
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 API_KEY = os.getenv("GEMINI_API_KEY")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 if not API_KEY:
     raise RuntimeError(
