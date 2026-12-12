@@ -222,5 +222,11 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Datos oficiales pesados: no subir a GitHub
+datasets/*
+!datasets/resumen_pim_departamento.csv
+!datasets/resumen_devengado_departamento.csv
+!datasets/resumen_ejecucion_departamento.csv
+
 # Proyecto
 data/presupuesto.duckdb
